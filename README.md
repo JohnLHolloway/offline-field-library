@@ -1,34 +1,43 @@
 # Offline Field Library
 
-A portable, local-first emergency and technical reference library for macOS and Windows. The dashboard runs on `127.0.0.1`; it serves categorized local references, searches text extracted from documents, reports system status, and links to Kiwix for ZIM archives.
+A local dashboard for finding a manual, map or field guide when you don't have a connection. It groups files by subject and builds a searchable index on the drive. Kiwix serves larger archives such as Wikipedia separately.
 
-## Start the library
+**This is a [fork](https://github.com/aeasley77/offline-field-library) of the source, not a populated drive.** The [technical case study](docs/Offline_Field_Library_Technical_Case_Study.pdf) describes the full setup. The category folders here contain source notes, not the reference collection.
 
-- macOS: double-click `Start Library.command`.
-- Windows 10 or newer, x64: double-click `Start Library.bat`.
-- Open the dashboard at <http://127.0.0.1:8765>. Kiwix is at <http://127.0.0.1:8081> when a ZIM archive is installed.
+## Try the dashboard from source
 
-The full portable package on the owner's SSD includes compressed platform Python runtimes and Kiwix builds. Those binary packages are intentionally excluded from this source repository. See [`app/README.md`](app/README.md) and [`app/runtime/README.md`](app/runtime/README.md) for runtime details.
+The bundled copy of `pypdf` has truncated files. A normal launch fails while importing the PDF reader. To try browsing and text search without it, use a **fresh test checkout** with Git and Python 3.13 with SQLite FTS5. Leave any working library alone.
 
-## Data is separate from source
+On macOS or Linux:
 
-This GitHub repository contains application source, launchers, architecture/maintenance documentation, and per-category source manifests. It deliberately does **not** contain the downloaded reference collection, the Wikipedia ZIM, maps, local search database, backups, Python runtime archives, or Kiwix binaries. Keep those on the external SSD and back them up separately. The `.gitignore` protects those paths from accidental commits.
+```sh
+git clone https://github.com/JohnLHolloway/offline-field-library.git
+cd offline-field-library
+mv app/vendor app/vendor.disabled
+python3 -S app/server.py
+```
 
-Empty content folders are represented by `.gitkeep` files. Put real documents into the matching `content/<category>/` folder on the SSD and document their provenance in that folder's `SOURCES.md`. Do not put the Wikipedia `.zim` or downloaded PDFs into GitHub.
+Open <http://127.0.0.1:8765> on the same computer and search for `sources`. To try your own document, stop the server with Ctrl+C, put a trusted text file in `content/other/` and restart the server to rebuild the index. Keep the server on loopback. Don't commit the temporary rename or your documents.
 
-## Project documentation
+This bypasses the vendored reader and skips Python site packages. Don't count on PDF text search with this setup. Even with a working reader, image-only scans need OCR.
 
-- [`PROJECT HANDOFF.md`](PROJECT%20HANDOFF.md): architecture, decisions, content inventory, history, safe update procedures, and future-agent notes.
-- [`UPDATE GUIDE.md`](UPDATE%20GUIDE.md): practical content refresh and backup steps.
-- [`app/MAP GUIDE.md`](app/MAP%20GUIDE.md): statewide offline map details and safe tile refresh steps.
-- `content/military/SOURCES.md`: T.REX ARMS Vault reference and instructions for adding verified manuals.
-- [`docs/Offline_Field_Library_Technical_Case_Study.pdf`](docs/Offline_Field_Library_Technical_Case_Study.pdf): shareable technical case study.
-- `content/<category>/SOURCES.md`: provenance and coverage notes by category.
+## Using an assembled portable drive
 
-## Important limits
+With the matching [runtime files](app/runtime/README.md) and content already installed, double-click `Start Library.command` on macOS or `Start Library.bat` on Windows 10 or newer (x64). Keep the launcher window open. The [dashboard](http://127.0.0.1:8765) and [Kiwix](http://127.0.0.1:8081) run on the computer the drive is plugged into. Kiwix needs its own executable and a ZIM archive.
 
-The library is for offline reference and does not provide live alerts, current shelter status, live routing, or GPS navigation. It includes a zoomable North Carolina reference map. Search indexes extractable PDF text; scanned image-only PDFs need OCR. Consult current official guidance when online and keep safety-critical references up to date.
+| What you need | Where to look |
+| --- | --- |
+| Platform support and indexing limits | [Application notes](app/README.md) |
+| Adding references and backing up the drive | [Update guide](UPDATE%20GUIDE.md) |
+| North Carolina map files | [Map guide](app/MAP%20GUIDE.md) |
+| Design decisions and inventory | [Project handoff](PROJECT%20HANDOFF.md) |
 
-## Development source checkout
+Keep downloaded documents, map tiles, ZIM archives, runtimes, the generated database and backups out of Git. Record where each document came from in the category's `SOURCES.md` file, for example [radio](content/radio/SOURCES.md). Back up the drive separately.
 
-The files here are the maintainable application source, not the complete ready-to-run SSD package. The portable runtimes, Kiwix executables, search database, backups, and downloaded reference collection are omitted from GitHub. The small pure-Python `pypdf` package is vendored under `app/vendor/` so PDF text search remains part of the application source. This source checkout is not the complete ready-to-run SSD package; use the external SSD for portable launchers and the full offline library.
+## Limits and licensing
+
+The map is for reference. There are no live alerts, shelter updates, routing or GPS navigation. Check safety-critical material against current official guidance before taking it offline.
+
+There is no project-wide license in this checkout. The [pypdf license](app/vendor/pypdf-6.21.4.dist-info/licenses/LICENSE) applies to that dependency. Check permissions separately before redistributing source or reference material.
+
+[John Holloway's projects and notes](https://www.johnholloway.us/)
